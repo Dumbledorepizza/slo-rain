@@ -1,0 +1,90 @@
+{
+  "station_id": "USW00093206",
+  "updated_utc": "2026-11-30T22:44:02Z",
+  "latest_observation_date": "2026-07-01",
+  "annual_normal_in": 17.94,
+  "total_in": 0.0,
+  "total_pct": 0.0,
+  "daily": [
+    {
+      "date": "2026-07-01",
+      "rain_in": 0.0,
+      "cum_in": 0.0,
+      "cum_pct": 0.0
+    }
+  ],
+  "monthly": [
+    {
+      "month": "July 2026",
+      "rain": 0.0,
+      "normal": 0.02,
+      "status": "current"
+    },
+    {
+      "month": "August 2026",
+      "rain": null,
+      "normal": 0.03,
+      "status": "upcoming"
+    },
+    {
+      "month": "September 2026",
+      "rain": null,
+      "normal": 0.11,
+      "status": "upcoming"
+    },
+    {
+      "month": "October 2026",
+      "rain": null,
+      "normal": 0.92,
+      "status": "upcoming"
+    },
+    {
+      "month": "November 2026",
+      "rain": null,
+      "normal": 1.43,
+      "status": "upcoming"
+    },
+    {
+      "month": "December 2026",
+      "rain": null,
+      "normal": 3.27,
+      "status": "upcoming"
+    },
+    {
+      "month": "January 2027",
+      "rain": null,
+      "normal": 3.86,
+      "status": "upcoming"
+    },
+    {
+      "month": "February 2027",
+      "rain": null,
+      "normal": 3.54,
+      "status": "upcoming"
+    },
+    {
+      "month": "March 2027",
+      "rain": null,
+      "normal": 3.17,
+      "status": "upcoming"
+    },
+    {
+      "month": "April 2027",
+      "rain": null,
+      "normal": 1.05,
+      "status": "upcoming"
+    },
+    {
+      "month": "May 2027",
+      "rain": null,
+      "normal": 0.47,
+      "status": "upcoming"
+    },
+    {
+      "month": "June 2027",
+      "rain": null,
+      "normal": 0.07,
+      "status": "upcoming"
+    }
+  ]
+}
