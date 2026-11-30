@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Niño or El Niñ-YES! — SLO Rainfall 2026–27</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    :root {
+      --bg: #1e2024;
+      --card: #282c34;
+      --border: #3a404d;
+      --text: #f1f5f9;
+      --muted: #9aa5b1;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.22);
+      --green: #4ade80;
+      --red: #f87171;
+      --steak: #ef4444;
+      --amber: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem 3.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0.35rem 0 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--amber);
+      letter-spacing: 0.02em;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+      color: var(--text);
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.steak { color: var(--red); }
+    .stat-value.green { color: var(--green); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 360px;
+      width: 100%;
+    }
+
+    .description {
+      margin: 1rem 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .table-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .btn-csv {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-csv:hover {
+      background: #475569;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 0.68rem 0.8rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr.upcoming td {
+      color: #64748b;
+    }
+
+    tr.total-row td {
+      font-weight: 700;
+      border-top: 2px solid var(--accent);
+      border-bottom: none;
+      background: rgba(56, 189, 248, 0.08);
+      padding-top: 0.85rem;
+      padding-bottom: 0.85rem;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neutral { color: var(--muted); }
+
+    .updated {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>El Niño or El Niñ-YES!</h1>
+      <p class="subtitle">The stakes are steaks</p>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Rain Year Total</div>
+        <div class="stat-value accent" id="stat-total">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">% of Annual Average</div>
+        <div class="stat-value" id="stat-pct">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">To Steak Barrier (125%)</div>
+        <div class="stat-value steak" id="stat-steak">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Data Through</div>
+        <div class="stat-value" id="stat-date" style="font-size:1.15rem; padding-top:0.25rem;">--</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chart-wrap">
+        <canvas id="rainChart"></canvas>
+      </div>
+      <p class="description">
+        Rainfall data pulls the latest totals for McChesney Field (SLO Airport) from NOAA’s AWS Open Data bucket (station ID: USW00093206).
+        Historical averages are based on NOAA NCEI’s 1991–2020 U.S. Climate Normals (30-year average) for McChesney Field (17.94″ annual average).
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="table-header">
+        <h2>San Luis Obispo rainfall by month, 2026–27</h2>
+        <button class="btn-csv" id="downloadCsv">Download CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Rainfall</th>
+              <th>Normal</th>
+              <th>vs. Normal</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="updated" id="updatedStamp">Loading latest NOAA data…</div>
+  </div>
+
+  <script>
+    const ANNUAL_NORMAL = 17.94;
+    const STEAK_BARRIER_IN = +(ANNUAL_NORMAL * 1.25).toFixed(2); // 22.43"
+
+    // Fallback data shown until GitHub Actions creates data.json
+    const FALLBACK_DATA = {
+      updated_utc: null,
+      latest_observation_date: "2026-11-28",
+      annual_normal_in: ANNUAL_NORMAL,
+      daily: [
+        { date: "2026-07-01", cum_in: 0.00, cum_pct: 0.0 },
+        { date: "2026-10-15", cum_in: 1.27, cum_pct: 7.1 },
+        { date: "2026-11-28", cum_in: 4.71, cum_pct: 26.3 }
+      ],
+      monthly: [
+        { month: "July 2026",      rain: 0.00, normal: 0.02, status: "complete" },
+        { month: "August 2026",    rain: 0.00, normal: 0.03, status: "complete" },
+        { month: "September 2026", rain: 0.00, normal: 0.11, status: "complete" },
+        { month: "October 2026",   rain: 1.27, normal: 0.92, status: "complete" },
+        { month: "November 2026",  rain: 3.44, normal: 1.43, status: "current" },
+        { month: "December 2026",  rain: null, normal: 3.27, status: "upcoming" },
+        { month: "January 2027",   rain: null, normal: 3.86, status: "upcoming" },
+        { month: "February 2027",  rain: null, normal: 3.54, status: "upcoming" },
+        { month: "March 2027",     rain: null, normal: 3.17, status: "upcoming" },
+        { month: "April 2027",     rain: null, normal: 1.05, status: "upcoming" },
+        { month: "May 2027",       rain: null, normal: 0.47, status: "upcoming" },
+        { month: "June 2027",      rain: null, normal: 0.07, status: "upcoming" }
+      ]
+    };
+
+    function buildRainYearDates() {
+      const dates = [];
+      const cur = new Date(Date.UTC(2026, 6, 1)); // Jul 1, 2026
+      const end = new Date(Date.UTC(2027, 5, 30)); // Jun 30, 2027
+      while (cur <= end) {
+        dates.push(cur.toISOString().slice(0, 10));
+        cur.setUTCDate(cur.getUTCDate() + 1);
+      }
+      return dates;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "--";
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
+      });
+    }
+
+    function renderAll(data) {
+      const annualNormal = data.annual_normal_in || ANNUAL_NORMAL;
+      const totalRain = data.monthly.reduce((sum, r) => sum + (r.rain ?? 0), 0);
+      const totalPct = (totalRain / annualNormal) * 100;
+      const toSteak = Math.max(0, annualNormal * 1.25 - totalRain);
+
+      document.getElementById("stat-total").textContent = `${totalRain.toFixed(2)}″`;
+      const pctEl = document.getElementById("stat-pct");
+      pctEl.textContent = `${totalPct.toFixed(1)}%`;
+      pctEl.className = "stat-value " + (totalPct >= 125 ? "green" : "accent");
+
+      const steakEl = document.getElementById("stat-steak");
+      if (toSteak <= 0) {
+        steakEl.textContent = "🥩 UNLOCKED!";
+        steakEl.className = "stat-value green";
+      } else {
+        steakEl.textContent = `${toSteak.toFixed(2)}″ left`;
+      }
+
+      document.getElementById("stat-date").textContent = formatShortDate(data.latest_observation_date);
+
+      // Build 365-day series aligned to Jul 1, 2026 -> Jun 30, 2027
+      const allDates = buildRainYearDates();
+      const dailyMap = new Map(data.daily.map(d => [d.date, d]));
+      const latestIso = data.latest_observation_date;
+
+      let lastPct = 0;
+      let lastIn = 0;
+      const chartPctSeries = allDates.map(iso => {
+        if (latestIso && iso > latestIso) return null;
+        if (dailyMap.has(iso)) {
+          lastPct = dailyMap.get(iso).cum_pct;
+          lastIn = dailyMap.get(iso).cum_in;
+        }
+        return lastPct;
+      });
+
+      const maxPct = Math.max(140, Math.ceil((totalPct + 15) / 10) * 10);
+
+      const ctx = document.getElementById("rainChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: allDates,
+          datasets: [{
+            label: "2026–27 Cumulative Rain (% of Annual Avg)",
+            data: chartPctSeries,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.16)",
+            borderWidth: 3,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            fill: true,
+            tension: 0.15,
+            spanGaps: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#111827",
+              borderColor: "#38bdf8",
+              borderWidth: 1,
+              titleColor: "#f8fafc",
+              bodyColor: "#e2e8f0",
+              callbacks: {
+                title: items => formatShortDate(items[0].label),
+                label: item => {
+                  const pct = item.parsed.y;
+                  const inches = (pct / 100) * annualNormal;
+                  return `${pct.toFixed(1)}% of annual avg (${inches.toFixed(2)}″)`;
+                }
+              }
+            },
+            annotation: {
+              annotations: {
+                normalLine: {
+                  type: "line",
+                  yMin: 100,
+                  yMax: 100,
+                  borderColor: "rgba(226, 232, 240, 0.65)",
+                  borderWidth: 1.5,
+                  borderDash: [6, 5],
+                  label: {
+                    display: true,
+                    content: "100% Historical Annual Average (17.94″)",
+                    position: "start",
+                    backgroundColor: "rgba(30, 32, 36, 0.85)",
+                    color: "#e2e8f0",
+                    font: { size: 11, weight: "600" },
+                    padding: 4,
+                    yAdjust: -12
+                  }
+                },
+                steakLine: {
+                  type: "line",
+                  yMin: 125,
+                  yMax: 125,
+                  borderColor: "#ef4444",
+                  borderWidth: 3,
+                  label: {
+                    display: true,
+                    content: "🥩 The Steak Barrier (125% • 22.43″)",
+                    position: "end",
+                    backgroundColor: "rgba(239, 68, 68, 0.92)",
+                    color: "#ffffff",
+                    font: { size: 12, weight: "700" },
+                    padding: { x: 8, y: 4 },
+                    borderRadius: 6,
+                    yAdjust: -14
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: "rgba(255, 255, 255, 0.05)" },
+              ticks: {
+                color: "#9aa5b1",
+                autoSkip: false,
+                maxRotation: 0,
+                callback: function(value, index) {
+                  const iso = allDates[index];
+                  if (iso && iso.endsWith("-01")) {
+                    const [y, m] = iso.split("-").map(Number);
+                    return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", {
+                      month: "short", timeZone: "UTC"
+                    });
+                  }
+                  return "";
+                }
+              }
+            },
+            y: {
+              min: 0,
+              max: maxPct,
+              grid: { color: "rgba(255, 255, 255, 0.07)" },
+              ticks: {
+                color: "#9aa5b1",
+                callback: v => `${v}%`
+              },
+              title: {
+                display: true,
+                text: "% of Historical Annual Average Rainfall",
+                color: "#cbd5e1",
+                font: { size: 12, weight: "600" }
+              }
+            }
+          }
+        }
+      });
+
+      // Render monthly table
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      const csvRows = [["Month", "Rainfall (in)", "Normal (in)", "vs. Normal (in)", "vs. Normal (%)"]];
+
+      data.monthly.forEach(row => {
+        const tr = document.createElement("tr");
+        if (row.rain === null) {
+          tr.className = "upcoming";
+          tr.innerHTML = `
+            <td>${row.month}</td>
+            <td>—</td>
+            <td>${row.normal.toFixed(2)}″</td>
+            <td class="neutral">—</td>
+          `;
+          csvRows.push([row.month, "", row.normal.toFixed(2), "", ""]);
+        } else {
+          const diff = row.rain - row.normal;
+          const pct = row.normal > 0 ? Math.round((diff / row.normal) * 100) : 0;
+          const sign = diff > 0 ? "+" : "";
+          const cls = diff > 0 ? "pos" : diff < 0 ? "neg" : "neutral";
+          const label = row.status === "current" ? `${row.month} <small style="color:#fbbf24">(in progress)</small>` : row.month;
+          tr.innerHTML = `
+            <td>${label}</td>
+            <td>${row.rain.toFixed(2)}″</td>
+            <td>${row.normal.toFixed(2)}″</td>
+            <td class="${cls}">${sign}${diff.toFixed(2)}″ (${sign}${pct}%)</td>
+          `;
+          csvRows.push([row.month, row.rain.toFixed(2), row.normal.toFixed(2), `${sign}${diff.toFixed(2)}`, `${sign}${pct}%`]);
+        }
+        tbody.appendChild(tr);
+      });
+
+      // Total Rain Year row
+      const totalDiff = totalRain - annualNormal;
+      const totalDiffPct = Math.round((totalDiff / annualNormal) * 100);
+      const tSign = totalDiff > 0 ? "+" : "";
+      const tCls = totalDiff >= 0 ? "pos" : "neg";
+
+      const totalTr = document.createElement("tr");
+      totalTr.className = "total-row";
+      totalTr.innerHTML = `
+        <td>Total (Rain Year: Jul–Jun)</td>
+        <td>${totalRain.toFixed(2)}″</td>
+        <td>${annualNormal.toFixed(2)}″</td>
+        <td class="${tCls}">${tSign}${totalDiff.toFixed(2)}″ (${tSign}${totalDiffPct}%)</td>
+      `;
+      tbody.appendChild(totalTr);
+      csvRows.push(["Total (Rain Year: Jul-Jun)", totalRain.toFixed(2), annualNormal.toFixed(2), `${tSign}${totalDiff.toFixed(2)}`, `${tSign}${totalDiffPct}%`]);
+
+      // CSV Download
+      document.getElementById("downloadCsv").onclick = () => {
+        const csv = csvRows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "slo_rainfall_2026_27.csv";
+        a.click();
+      };
+
+      const stamp = document.getElementById("updatedStamp");
+      stamp.textContent = data.updated_utc
+        ? `Auto-updated via GitHub Actions on ${new Date(data.updated_utc).toLocaleString()}`
+        : `Showing initial snapshot — run the GitHub Action once to populate live data.json`;
+    }
+
+    fetch(`./data.json?t=${Date.now()}`)
+      .then(r => {
+        if (!r.ok) throw new Error("No data.json yet");
+        return r.json();
+      })
+      .then(renderAll)
+      .catch(() => renderAll(FALLBACK_DATA));
+  </script>
+</body>
+</html>
