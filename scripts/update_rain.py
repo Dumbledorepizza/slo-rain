@@ -1,11 +1,9 @@
-import csv
 import datetime as dt
-import io
 import json
 import urllib.request
 
 STATION_ID = "USW00093206"
-CSV_URL = f"https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/{STATION_ID}.csv"
+ACIS_URL = "https://data.rcc-acis.org/StnData"
 
 START_DATE = dt.date(2026, 7, 1)
 END_DATE = dt.date(2027, 6, 30)
@@ -29,33 +27,40 @@ MONTHLY_NORMALS = [
 
 
 def fetch_prcp():
-    req = urllib.request.Request(CSV_URL, headers={"User-Agent": "slo-rain-tracker/1.0"})
+    today = dt.date.today()
+    edate = min(END_DATE, today).isoformat()
+
+    payload = json.dumps({
+        "sid": STATION_ID,
+        "sdate": START_DATE.isoformat(),
+        "edate": edate,
+        "elems": [{"name": "pcpn"}],
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        ACIS_URL,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "slo-rain-tracker/1.0",
+        },
+        method="POST",
+    )
+
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        result = json.loads(resp.read().decode("utf-8"))
+
     daily_prcp_in = {}
     latest_date = None
 
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        text_stream = io.TextIOWrapper(resp, encoding="utf-8", newline="")
-        reader = csv.reader(text_stream)
-        for row in reader:
-            if len(row) < 6:
-                continue
-            _, date_str, element, val_str, _, q_flag = row[:6]
-            if element != "PRCP" or q_flag.strip():
-                continue
-            if date_str < "20260701" or date_str > "20270630":
-                continue
-            try:
-                tenths_mm = int(val_str)
-            except ValueError:
-                continue
-            if tenths_mm < 0:
-                continue
-
-            d = dt.date(int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8]))
-            inches = tenths_mm / 254.0  # tenths of mm -> inches
-            daily_prcp_in[d] = inches
-            if latest_date is None or d > latest_date:
-                latest_date = d
+    for date_str, val_str in result.get("data", []):
+        if val_str in ("M", "S", ""):
+            continue
+        inches = 0.0 if val_str == "T" else float(val_str)
+        d = dt.date.fromisoformat(date_str)
+        daily_prcp_in[d] = inches
+        if latest_date is None or d > latest_date:
+            latest_date = d
 
     return daily_prcp_in, latest_date
 
@@ -63,9 +68,8 @@ def fetch_prcp():
 def main():
     daily_prcp_in, latest_date = fetch_prcp()
     if latest_date is None:
-        latest_date = START_DATE
+        raise RuntimeError("No 2026-27 observations returned from RCC-ACIS.")
 
-    # Build cumulative daily array from July 1, 2026 through latest observation
     daily_series = []
     monthly_totals = {}
     running_in = 0.0
