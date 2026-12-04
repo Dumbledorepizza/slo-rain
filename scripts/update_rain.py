@@ -29,14 +29,11 @@ MONTHLY_NORMALS = [
 ]
 
 
-def fetch_prcp():
-    today = dt.date.today()
-    edate = min(END_DATE, today).isoformat()
-
+def fetch_prcp_range(sdate, edate):
     payload = json.dumps({
         "sid": STATION_ID,
-        "sdate": START_DATE.isoformat(),
-        "edate": edate,
+        "sdate": sdate.isoformat(),
+        "edate": edate.isoformat(),
         "elems": [{"name": "pcpn"}],
     }).encode("utf-8")
 
@@ -66,6 +63,44 @@ def fetch_prcp():
             latest_date = d
 
     return daily_prcp_in, latest_date
+
+
+def fetch_prcp():
+    today = dt.date.today()
+    return fetch_prcp_range(START_DATE, min(END_DATE, today))
+
+
+def build_aligned_rain_year_series(start_year):
+    """Fetch a historical Jul 1–Jun 30 rain year and align it onto START_DATE..END_DATE."""
+    sdate = dt.date(start_year, 7, 1)
+    edate = dt.date(start_year + 1, 6, 30)
+    daily_prcp_in, _ = fetch_prcp_range(sdate, edate)
+
+    series = []
+    running_in = 0.0
+    cur = sdate
+    while cur <= edate:
+        day_in = daily_prcp_in.get(cur, 0.0)
+        running_in += day_in
+
+        # Fold leap day (Feb 29) into Feb 28 so the 365-day series keeps the exact total
+        if cur.month == 2 and cur.day == 29 and series:
+            prev = series[-1]
+            prev["rain_in"] = round(prev["rain_in"] + day_in, 2)
+            prev["cum_in"] = round(running_in, 2)
+            prev["cum_pct"] = round((running_in / ANNUAL_NORMAL_IN) * 100.0, 2)
+        else:
+            aligned_year = START_DATE.year if cur.month >= 7 else END_DATE.year
+            aligned_date = dt.date(aligned_year, cur.month, cur.day)
+            series.append({
+                "date": aligned_date.isoformat(),
+                "rain_in": round(day_in, 2),
+                "cum_in": round(running_in, 2),
+                "cum_pct": round((running_in / ANNUAL_NORMAL_IN) * 100.0, 2),
+            })
+        cur += dt.timedelta(days=1)
+
+    return series
 
 
 def fetch_daily_normals():
@@ -157,6 +192,9 @@ def main():
             "status": status,
         })
 
+    daily_record_series = build_aligned_rain_year_series(2004)
+    daily_closest_125_series = build_aligned_rain_year_series(1999)
+
     output = {
         "station_id": STATION_ID,
         "updated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -166,6 +204,8 @@ def main():
         "total_pct": round((running_in / ANNUAL_NORMAL_IN) * 100.0, 1),
         "daily": daily_series,
         "daily_normal": daily_normal_series,
+        "daily_record": daily_record_series,
+        "daily_closest_125": daily_closest_125_series,
         "monthly": monthly_rows,
     }
 

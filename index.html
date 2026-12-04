@@ -127,7 +127,7 @@
 
     .chart-wrap {
       position: relative;
-      height: 360px;
+      height: 410px;
       width: 100%;
     }
 
@@ -259,6 +259,7 @@
       <p class="description">
         Rainfall data pulls the latest daily totals for McChesney Field (SLO Airport) from NOAA’s Regional Climate Centers (RCC-ACIS) API (station ID: USW00093206).
         Historical averages are based on NOAA NCEI’s 1991–2020 U.S. Climate Normals (30-year average) for McChesney Field (17.94″ annual average).
+        Comparison lines show the station’s wettest rain year on record since 1998 (2004–05: 33.81″) and the closest 125% comparison year (1999–2000: 22.16″). Click any legend label to toggle a line.
       </p>
     </section>
 
@@ -369,18 +370,21 @@
         return lastPct;
       });
 
-      // Build 365-day cumulative 1991-2020 historical daily normal series
-      let chartNormalPctSeries;
-      if (Array.isArray(data.daily_normal) && data.daily_normal.length > 0) {
-        const normalMap = new Map(data.daily_normal.map(d => [d.date, d]));
-        let lastNormPct = 0;
-        chartNormalPctSeries = allDates.map(iso => {
-          if (normalMap.has(iso)) {
-            lastNormPct = normalMap.get(iso).cum_pct;
+      function alignCumulativePctSeries(series) {
+        if (!Array.isArray(series) || series.length === 0) return null;
+        const map = new Map(series.map(d => [d.date, d]));
+        let last = 0;
+        return allDates.map(iso => {
+          if (map.has(iso)) {
+            last = map.get(iso).cum_pct;
           }
-          return lastNormPct;
+          return last;
         });
-      } else {
+      }
+
+      // Build 365-day cumulative 1991-2020 historical daily normal series
+      let chartNormalPctSeries = alignCumulativePctSeries(data.daily_normal);
+      if (!chartNormalPctSeries) {
         // Graceful fallback if daily_normal isn't present in data
         const monthlyNormals = new Map(
           data.monthly.map((m, idx) => {
@@ -398,40 +402,84 @@
         });
       }
 
-      const maxPct = Math.max(140, Math.ceil((totalPct + 15) / 10) * 10);
+      const chartRecordPctSeries = alignCumulativePctSeries(data.daily_record);
+      const chartClosest125PctSeries = alignCumulativePctSeries(data.daily_closest_125);
+
+      const datasets = [
+        {
+          label: "2026–27 Actual",
+          data: chartPctSeries,
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56, 189, 248, 0.16)",
+          borderWidth: 3,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          fill: true,
+          tension: 0.15,
+          spanGaps: false,
+          order: 1
+        },
+        {
+          label: "1991–2020 Daily Avg (Cumulative)",
+          data: chartNormalPctSeries,
+          borderColor: "#fbbf24",
+          backgroundColor: "transparent",
+          borderWidth: 2.25,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.15,
+          spanGaps: false,
+          order: 2
+        }
+      ];
+
+      if (chartRecordPctSeries) {
+        datasets.push({
+          label: "Current Record",
+          data: chartRecordPctSeries,
+          borderColor: "#a78bfa",
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.15,
+          spanGaps: false,
+          order: 3
+        });
+      }
+
+      if (chartClosest125PctSeries) {
+        datasets.push({
+          label: "Closest 125% comparison 1999 - 2000",
+          data: chartClosest125PctSeries,
+          borderColor: "#4ade80",
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.15,
+          spanGaps: false,
+          order: 4
+        });
+      }
+
+      const maxPlottedPct = Math.max(
+        totalPct,
+        chartRecordPctSeries ? Math.max(...chartRecordPctSeries) : 0,
+        chartClosest125PctSeries ? Math.max(...chartClosest125PctSeries) : 0
+      );
+      const maxPct = Math.max(140, Math.ceil((maxPlottedPct + 8) / 20) * 20);
 
       const ctx = document.getElementById("rainChart").getContext("2d");
       new Chart(ctx, {
         type: "line",
         data: {
           labels: allDates,
-          datasets: [
-            {
-              label: "2026–27 Actual",
-              data: chartPctSeries,
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.16)",
-              borderWidth: 3,
-              pointRadius: 0,
-              pointHoverRadius: 5,
-              fill: true,
-              tension: 0.15,
-              spanGaps: false
-            },
-            {
-              label: "1991–2020 Daily Avg (Cumulative)",
-              data: chartNormalPctSeries,
-              borderColor: "#fbbf24",
-              backgroundColor: "transparent",
-              borderWidth: 2.25,
-              borderDash: [6, 4],
-              pointRadius: 0,
-              pointHoverRadius: 4,
-              fill: false,
-              tension: 0.15,
-              spanGaps: false
-            }
-          ]
+          datasets
         },
         options: {
           responsive: true,
@@ -441,13 +489,13 @@
             legend: {
               display: true,
               position: "top",
-              align: "end",
+              align: "center",
               labels: {
                 color: "#cbd5e1",
                 usePointStyle: true,
                 pointStyle: "line",
-                boxWidth: 28,
-                padding: 16,
+                boxWidth: 24,
+                padding: 14,
                 font: { size: 12, weight: "600" }
               }
             },
