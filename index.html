@@ -60,6 +60,29 @@
       letter-spacing: 0.02em;
     }
 
+    .subtitle-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: 0.5rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      vertical-align: middle;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .subtitle-link:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -204,7 +227,10 @@
   <div class="container">
     <header>
       <h1>The El Niño Factor!</h1>
-      <p class="subtitle">The stakes are steaks</p>
+      <p class="subtitle">
+        The stakes are steaks
+        <a class="subtitle-link" href="./the-bet/">Learn More</a>
+      </p>
     </header>
 
     <section class="stats-bar">

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Rain Event — The Bet | SLO Rainfall 2026–27</title>
+  <style>
+    :root {
+      --bg: #1e2024;
+      --card: #282c34;
+      --card-deep: #181a1e;
+      --border: #3a404d;
+      --text: #f1f5f9;
+      --muted: #9aa5b1;
+      --accent: #38bdf8;
+      --kurt-blue: #3b82f6;
+      --dan-gold: #d9943b;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem 3.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      margin-bottom: 1rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .kicker {
+      display: inline-block;
+      margin-bottom: 0.45rem;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--amber);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.35rem, 6.5vw, 3.75rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.08;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(56, 189, 248, 0.12);
+    }
+
+    .hero-banner {
+      margin: 0 0 1.75rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d0f12;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .story-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem clamp(1.35rem, 4vw, 2.75rem);
+      margin-bottom: 1.75rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .story-lead {
+      margin: 0 0 1.4rem;
+      text-align: center;
+      font-size: clamp(1.2rem, 2.8vw, 1.45rem);
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.02em;
+    }
+
+    .story-body p {
+      margin: 0 0 1.15rem;
+      font-size: 1.06rem;
+      color: #e2e8f0;
+    }
+
+    .story-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .kurt-name {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .dan-name {
+      color: var(--dan-gold);
+      font-weight: 700;
+    }
+
+    .elnino-name {
+      color: #f472b6;
+      font-weight: 700;
+    }
+
+    .story-punch {
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .story-closing {
+      margin-top: 1.6rem !important;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 1.2rem !important;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--text) !important;
+      letter-spacing: 0.02em;
+    }
+
+    /* Fight Card / Poster Reproduction (HTML + SVG) */
+    .fight-card {
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(2rem, 5vw, 3.1rem) clamp(1.25rem, 4vw, 2.5rem);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 1.75rem;
+    }
+
+    .fight-card-title {
+      margin: 0;
+      font-size: clamp(1.9rem, 5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .fight-card-subtitle {
+      margin: 0.85rem 0 0;
+      font-size: clamp(0.85rem, 2.2vw, 1.28rem);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a1a8b3;
+    }
+
+    .matchup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.25rem 1.5rem;
+      margin-top: clamp(2rem, 5vw, 3rem);
+      align-items: start;
+    }
+
+    .contender {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .contender-icon {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .contender-icon svg {
+      width: 62px;
+      height: 62px;
+    }
+
+    .contender-name {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .contender-role {
+      margin: 0.75rem 0 0;
+      font-size: clamp(1.02rem, 2.4vw, 1.32rem);
+      color: #a1a8b3;
+      line-height: 1.35;
+      min-height: 2.7em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .contender-wager {
+      margin: 0.9rem 0 0;
+      font-size: clamp(1.35rem, 3.6vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .contender-kurt .contender-wager {
+      color: var(--kurt-blue);
+    }
+
+    .contender-dan .contender-wager {
+      color: var(--dan-gold);
+    }
+
+    .footer-cta {
+      text-align: center;
+    }
+
+    .btn-tracker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.35rem;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-tracker:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 580px) {
+      .matchup-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .contender-role {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a class="back-link" href="../">&larr; Back to Rainfall Tracker</a>
+    </nav>
+
+    <header>
+      <div class="kicker">SLO Rainfall 2026–27 &bull; The Stakes Are Steaks</div>
+      <h1>The Rain Event</h1>
+    </header>
+
+    <figure class="hero-banner">
+      <img
+        src="./rain-event-banner.png"
+        alt="Dan (The Sultan of Drought) and Kurt (The Prophet of Precipitation) squaring off with fists raised while El Niño celebrates in the background"
+        width="1451"
+        height="705"
+      />
+    </figure>
+
+    <article class="story-card">
+      <p class="story-lead">Two men. One forecast. Zero humility.</p>
+      <div class="story-body">
+        <p>
+          Once friends, Kurt and Dan were torn apart by an irreconcilable difference in faith.
+        </p>
+        <p>
+          <span class="kurt-name">Kurt &mdash; The Prophet of Precipitation.</span> A devout disciple of the legendary John Lindsay, a believer in the divine powers of Doppler radar, and a man who has never met an atmospheric river he didn&rsquo;t like.
+        </p>
+        <p>
+          <span class="dan-name">Dan &mdash; The Sultan of Drought.</span> A hardened meteorological skeptic who refuses to bow before the seven-day forecast, trusting neither the weatherman nor his promises of precipitation.
+        </p>
+        <p>
+          Enter <span class="elnino-name">El Ni&ntilde;o</span> (Spanish for <em>The Ni&ntilde;o</em>), the unpredictable force of nature that would turn this once-peaceful friendship into a full-blown meteorological blood feud.
+        </p>
+        <p>
+          The terms are simple: Kurt wagers that seasonal rainfall will exceed 125% of the historical average. Dan bets it won&rsquo;t.
+        </p>
+        <p class="story-punch">
+          No appeals. No excuses. No blaming the jet stream.
+        </p>
+        <p>
+          At stake? A luxurious steak dinner, paid for entirely by the defeated.
+        </p>
+        <p>
+          One man will enjoy a perfectly cooked prime ribeye, seasoned with the sweet taste of vindication. The other will be eating crow, with a side of financial regret.
+        </p>
+        <p class="story-closing">
+          May the skies decide.
+        </p>
+      </div>
+    </article>
+
+    <section class="fight-card" aria-label="The Rain Event matchup summary">
+      <h2 class="fight-card-title">THE RAIN EVENT</h2>
+      <p class="fight-card-subtitle">THE HEAVYWEIGHT CHAMPIONSHIP OF PRECIPITATION</p>
+
+      <div class="matchup-grid">
+        <div class="contender contender-kurt">
+          <div class="contender-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M17.5 35.5C12.8 33.4 10.5 27.9 12.2 22.5C14 16.7 19.4 12.8 25.5 13C31 13.2 35.8 16.8 37.5 22C38.6 21.6 39.8 21.5 41.1 21.6C46.5 22.1 50.4 26.8 49.9 32.1C49.6 35.6 47.4 38.5 44.3 40"
+                stroke="#3b82f6"
+                stroke-width="4.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <line x1="23" y1="36" x2="23" y2="49" stroke="#3b82f6" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="31.5" y1="40" x2="31.5" y2="54" stroke="#3b82f6" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="40" y1="36" x2="40" y2="49" stroke="#3b82f6" stroke-width="4.4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="contender-name">KURT</h3>
+          <p class="contender-role">The Prophet of<br />Precipitation</p>
+          <p class="contender-wager">OVER 125%</p>
+        </div>
+
+        <div class="contender contender-dan">
+          <div class="contender-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="10.5" stroke="#d9943b" stroke-width="4.4" />
+              <line x1="32" y1="9" x2="32" y2="14.5" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="32" y1="49.5" x2="32" y2="55" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="9" y1="32" x2="14.5" y2="32" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="49.5" y1="32" x2="55" y2="32" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="15.7" y1="15.7" x2="19.6" y2="19.6" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="44.4" y1="44.4" x2="48.3" y2="48.3" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="48.3" y1="15.7" x2="44.4" y2="19.6" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+              <line x1="19.6" y1="44.4" x2="15.7" y2="48.3" stroke="#d9943b" stroke-width="4.4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="contender-name">DAN</h3>
+          <p class="contender-role">The Sultan of Drought</p>
+          <p class="contender-wager">125% OR LESS</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-cta">
+      <a class="btn-tracker" href="../">&larr; Check the Live Rainfall Tracker</a>
+    </div>
+  </div>
+</body>
+</html>
