@@ -335,15 +335,42 @@
       const latestIso = data.latest_observation_date;
 
       let lastPct = 0;
-      let lastIn = 0;
       const chartPctSeries = allDates.map(iso => {
         if (latestIso && iso > latestIso) return null;
         if (dailyMap.has(iso)) {
           lastPct = dailyMap.get(iso).cum_pct;
-          lastIn = dailyMap.get(iso).cum_in;
         }
         return lastPct;
       });
+
+      // Build 365-day cumulative 1991-2020 historical daily normal series
+      let chartNormalPctSeries;
+      if (Array.isArray(data.daily_normal) && data.daily_normal.length > 0) {
+        const normalMap = new Map(data.daily_normal.map(d => [d.date, d]));
+        let lastNormPct = 0;
+        chartNormalPctSeries = allDates.map(iso => {
+          if (normalMap.has(iso)) {
+            lastNormPct = normalMap.get(iso).cum_pct;
+          }
+          return lastNormPct;
+        });
+      } else {
+        // Graceful fallback if daily_normal isn't present in data
+        const monthlyNormals = new Map(
+          data.monthly.map((m, idx) => {
+            const year = idx < 6 ? 2026 : 2027;
+            const month = ((idx + 6) % 12) + 1;
+            const ym = `${year}-${String(month).padStart(2, "0")}`;
+            const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+            return [ym, m.normal / daysInMonth];
+          })
+        );
+        let runIn = 0;
+        chartNormalPctSeries = allDates.map(iso => {
+          runIn += monthlyNormals.get(iso.slice(0, 7)) || 0;
+          return +((runIn / annualNormal) * 100).toFixed(2);
+        });
+      }
 
       const maxPct = Math.max(140, Math.ceil((totalPct + 15) / 10) * 10);
 
@@ -352,25 +379,52 @@
         type: "line",
         data: {
           labels: allDates,
-          datasets: [{
-            label: "2026–27 Cumulative Rain (% of Annual Avg)",
-            data: chartPctSeries,
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.16)",
-            borderWidth: 3,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-            fill: true,
-            tension: 0.15,
-            spanGaps: false
-          }]
+          datasets: [
+            {
+              label: "2026–27 Actual",
+              data: chartPctSeries,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56, 189, 248, 0.16)",
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.15,
+              spanGaps: false
+            },
+            {
+              label: "1991–2020 Daily Avg (Cumulative)",
+              data: chartNormalPctSeries,
+              borderColor: "#fbbf24",
+              backgroundColor: "transparent",
+              borderWidth: 2.25,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              fill: false,
+              tension: 0.15,
+              spanGaps: false
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { display: false },
+            legend: {
+              display: true,
+              position: "top",
+              align: "end",
+              labels: {
+                color: "#cbd5e1",
+                usePointStyle: true,
+                pointStyle: "line",
+                boxWidth: 28,
+                padding: 16,
+                font: { size: 12, weight: "600" }
+              }
+            },
             tooltip: {
               backgroundColor: "#111827",
               borderColor: "#38bdf8",
@@ -381,8 +435,23 @@
                 title: items => formatShortDate(items[0].label),
                 label: item => {
                   const pct = item.parsed.y;
+                  if (pct === null || pct === undefined) return null;
                   const inches = (pct / 100) * annualNormal;
-                  return `${pct.toFixed(1)}% of annual avg (${inches.toFixed(2)}″)`;
+                  return `${item.dataset.label}: ${pct.toFixed(1)}% (${inches.toFixed(2)}″)`;
+                },
+                afterBody: items => {
+                  const actual = items.find(i => i.datasetIndex === 0 && i.parsed.y !== null);
+                  const normal = items.find(i => i.datasetIndex === 1 && i.parsed.y !== null);
+                  if (!actual || !normal) return "";
+                  const actualIn = (actual.parsed.y / 100) * annualNormal;
+                  const normalIn = (normal.parsed.y / 100) * annualNormal;
+                  const diffIn = actualIn - normalIn;
+                  const sign = diffIn >= 0 ? "+" : "";
+                  if (normalIn > 0) {
+                    const relPct = Math.round((diffIn / normalIn) * 100);
+                    return `vs. Normal to Date: ${sign}${diffIn.toFixed(2)}″ (${sign}${relPct}%)`;
+                  }
+                  return `vs. Normal to Date: ${sign}${diffIn.toFixed(2)}″`;
                 }
               }
             },

@@ -65,10 +65,56 @@ def fetch_prcp():
     return daily_prcp_in, latest_date
 
 
+def fetch_daily_normals():
+    payload = json.dumps({
+        "sid": STATION_ID,
+        "sdate": START_DATE.isoformat(),
+        "edate": END_DATE.isoformat(),
+        "elems": [{"name": "pcpn", "normal": "91"}],
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        ACIS_URL,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "slo-rain-tracker/1.0",
+        },
+        method="POST",
+    )
+
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        result = json.loads(resp.read().decode("utf-8"))
+
+    daily_norm_in = {}
+    for date_str, val_str in result.get("data", []):
+        if val_str in ("M", "S", ""):
+            continue
+        inches = 0.0 if val_str == "T" else float(val_str)
+        daily_norm_in[dt.date.fromisoformat(date_str)] = inches
+
+    return daily_norm_in
+
+
 def main():
     daily_prcp_in, latest_date = fetch_prcp()
     if latest_date is None:
         raise RuntimeError("No 2026-27 observations returned from RCC-ACIS.")
+
+    daily_norm_in = fetch_daily_normals()
+    daily_normal_series = []
+    running_norm_in = 0.0
+    cur = START_DATE
+    while cur <= END_DATE:
+        day_norm = daily_norm_in.get(cur, 0.0)
+        running_norm_in += day_norm
+        daily_normal_series.append({
+            "date": cur.isoformat(),
+            "rain_in": round(day_norm, 2),
+            "cum_in": round(running_norm_in, 2),
+            "cum_pct": round((running_norm_in / ANNUAL_NORMAL_IN) * 100.0, 2),
+        })
+        cur += dt.timedelta(days=1)
 
     daily_series = []
     monthly_totals = {}
@@ -116,6 +162,7 @@ def main():
         "total_in": round(running_in, 2),
         "total_pct": round((running_in / ANNUAL_NORMAL_IN) * 100.0, 1),
         "daily": daily_series,
+        "daily_normal": daily_normal_series,
         "monthly": monthly_rows,
     }
 
