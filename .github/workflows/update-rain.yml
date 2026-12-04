@@ -2,11 +2,16 @@ name: Update SLO Rainfall Data
 
 on:
   schedule:
-    - cron: "0 14 * * *" # Runs daily at 14:00 UTC (6 AM PST / 7 AM PDT)
-  workflow_dispatch:     # Lets you click "Run workflow" manually anytime
+    - cron: "17 14 * * *" # Primary: daily at 14:17 UTC (6:17 AM PST / 7:17 AM PDT)
+    - cron: "23 16 * * *" # Backup:  daily at 16:23 UTC (8:23 AM PST / 9:23 AM PDT)
+  workflow_dispatch:       # Lets you click "Run workflow" manually anytime
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-slo-rain
+  cancel-in-progress: false
 
 jobs:
   update:

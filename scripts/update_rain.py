@@ -1,6 +1,9 @@
 import datetime as dt
 import json
+from pathlib import Path
 import urllib.request
+
+DATA_PATH = Path(__file__).resolve().parent.parent / "data.json"
 
 STATION_ID = "USW00093206"
 ACIS_URL = "https://data.rcc-acis.org/StnData"
@@ -166,7 +169,19 @@ def main():
         "monthly": monthly_rows,
     }
 
-    with open("data.json", "w", encoding="utf-8") as f:
+    if DATA_PATH.exists():
+        try:
+            with DATA_PATH.open("r", encoding="utf-8") as f:
+                existing = json.load(f)
+            if {k: v for k, v in existing.items() if k != "updated_utc"} == {
+                k: v for k, v in output.items() if k != "updated_utc"
+            }:
+                print(f"No rainfall data changes since last update (through {latest_date}).")
+                return
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    with DATA_PATH.open("w", encoding="utf-8") as f:
         json.dump(output, f, indent=2)
 
     print(f"Updated data.json through {latest_date}: {running_in:.2f} in ({output['total_pct']}%)")
