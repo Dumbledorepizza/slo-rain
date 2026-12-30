@@ -131,6 +131,13 @@
       width: 100%;
     }
 
+    #rainChart {
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     .description {
       margin: 1rem 0 0;
       font-size: 0.88rem;
@@ -474,8 +481,27 @@
       );
       const maxPct = Math.max(140, Math.ceil((maxPlottedPct + 8) / 20) * 20);
 
-      const ctx = document.getElementById("rainChart").getContext("2d");
-      new Chart(ctx, {
+      const canvas = document.getElementById("rainChart");
+      const ctx = canvas.getContext("2d");
+
+      let tooltipInputMode = "mouse";
+      if (Chart.Tooltip && Chart.Tooltip.positioners && !Chart.Tooltip.positioners.cursor) {
+        Chart.Tooltip.positioners.cursor = function(elements, eventPosition) {
+          if (!elements.length) return false;
+          if (!eventPosition || !Number.isFinite(eventPosition.x) || !Number.isFinite(eventPosition.y)) {
+            return Chart.Tooltip.positioners.average.call(this, elements, eventPosition);
+          }
+          const pos = { x: eventPosition.x, y: eventPosition.y };
+          if (tooltipInputMode === "touch") {
+            const estimatedHeight = (this.height && this.height > 0) ? this.height : 140;
+            const caretOffset = 14;
+            pos.yAlign = (pos.y - estimatedHeight - caretOffset >= 0) ? "bottom" : "top";
+          }
+          return pos;
+        };
+      }
+
+      const rainChart = new Chart(ctx, {
         type: "line",
         data: {
           labels: allDates,
@@ -484,6 +510,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          events: ["click"],
           interaction: { mode: "index", intersect: false },
           plugins: {
             legend: {
@@ -500,6 +527,8 @@
               }
             },
             tooltip: {
+              events: [],
+              position: "cursor",
               backgroundColor: "#111827",
               borderColor: "#38bdf8",
               borderWidth: 1,
@@ -605,6 +634,147 @@
               }
             }
           }
+        }
+      });
+
+      // Custom tooltip interaction:
+      // - Mobile (touch): show only while actively pressing, positioned at press location
+      // - Desktop (mouse): show only when clicking on the chart
+      let isTooltipVisible = false;
+      let pinnedIndex = null;
+      let activeTouchPointerId = null;
+      let lastPointerType = "mouse";
+      let lastTouchEndTime = 0;
+
+      function getCanvasPosition(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function isInChartArea(pos) {
+        const area = rainChart.chartArea;
+        if (!area) return false;
+        return pos.x >= area.left && pos.x <= area.right && pos.y >= area.top && pos.y <= area.bottom;
+      }
+
+      function clampToChartArea(pos) {
+        const area = rainChart.chartArea;
+        if (!area) return pos;
+        return {
+          x: Math.min(Math.max(pos.x, area.left), area.right),
+          y: Math.min(Math.max(pos.y, area.top), area.bottom)
+        };
+      }
+
+      function clearTooltip() {
+        if (!isTooltipVisible) return;
+        isTooltipVisible = false;
+        pinnedIndex = null;
+        rainChart.setActiveElements([]);
+        rainChart.tooltip.setActiveElements([]);
+        rainChart.update("none");
+      }
+
+      function showTooltipAt(nativeEvent, pos, inputMode) {
+        const elements = rainChart.getElementsAtEventForMode(
+          { x: pos.x, y: pos.y, native: nativeEvent },
+          "index",
+          { intersect: false },
+          true
+        );
+        if (!elements.length) {
+          clearTooltip();
+          return;
+        }
+        const idx = elements[0].index;
+        if (inputMode === "mouse" && isTooltipVisible && pinnedIndex === idx) {
+          clearTooltip();
+          return;
+        }
+        const active = elements.map(el => ({
+          datasetIndex: el.datasetIndex,
+          index: el.index
+        }));
+        tooltipInputMode = inputMode;
+        isTooltipVisible = true;
+        pinnedIndex = inputMode === "mouse" ? idx : null;
+        rainChart.setActiveElements(active);
+        rainChart.tooltip.setActiveElements(active, { x: pos.x, y: pos.y });
+        rainChart.update("none");
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        lastPointerType = e.pointerType || "mouse";
+        if (e.pointerType === "touch") {
+          if (activeTouchPointerId !== null && activeTouchPointerId !== e.pointerId) {
+            activeTouchPointerId = null;
+            lastTouchEndTime = Date.now();
+            clearTooltip();
+            return;
+          }
+          const pos = getCanvasPosition(e.clientX, e.clientY);
+          if (isInChartArea(pos)) {
+            activeTouchPointerId = e.pointerId;
+            showTooltipAt(e, pos, "touch");
+          } else {
+            clearTooltip();
+          }
+        }
+      });
+
+      window.addEventListener("pointermove", e => {
+        if (activeTouchPointerId === null || e.pointerType !== "touch" || e.pointerId !== activeTouchPointerId) return;
+        const pos = clampToChartArea(getCanvasPosition(e.clientX, e.clientY));
+        showTooltipAt(e, pos, "touch");
+      });
+
+      function endTouchPress(e) {
+        if (e.pointerType !== "touch") return;
+        lastTouchEndTime = Date.now();
+        if (e.pointerId === activeTouchPointerId || activeTouchPointerId === null) {
+          activeTouchPointerId = null;
+          clearTooltip();
+        }
+      }
+
+      window.addEventListener("pointerup", endTouchPress);
+      window.addEventListener("pointercancel", endTouchPress);
+
+      canvas.addEventListener("contextmenu", e => {
+        if (activeTouchPointerId !== null || Date.now() - lastTouchEndTime < 500) {
+          e.preventDefault();
+        }
+      });
+
+      canvas.addEventListener("click", e => {
+        if (lastPointerType === "touch") return;
+        if (Date.now() - lastTouchEndTime < 500 && lastPointerType !== "mouse") return;
+        const pos = getCanvasPosition(e.clientX, e.clientY);
+        if (isInChartArea(pos)) {
+          showTooltipAt(e, pos, "mouse");
+        } else {
+          clearTooltip();
+        }
+      });
+
+      document.addEventListener("click", e => {
+        if (!canvas.contains(e.target)) {
+          clearTooltip();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          clearTooltip();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (activeTouchPointerId === null) {
+          clearTooltip();
         }
       });
 
