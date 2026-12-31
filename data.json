@@ -1,10 +1,10 @@
 {
   "station_id": "USW00093206",
-  "updated_utc": "2026-12-30T20:47:19Z",
-  "latest_observation_date": "2026-12-29",
+  "updated_utc": "2026-12-31T16:44:57Z",
+  "latest_observation_date": "2026-12-30",
   "annual_normal_in": 17.94,
-  "total_in": 7.71,
-  "total_pct": 43.0,
+  "total_in": 9.75,
+  "total_pct": 54.3,
   "daily": [
     {
       "date": "2026-07-01",
@@ -1097,6 +1097,12 @@
       "rain_in": 0.23,
       "cum_in": 7.71,
       "cum_pct": 42.98
+    },
+    {
+      "date": "2026-12-30",
+      "rain_in": 2.04,
+      "cum_in": 9.75,
+      "cum_pct": 54.35
     }
   ],
   "daily_normal": [
@@ -7708,7 +7714,7 @@
     },
     {
       "month": "December 2026",
-      "rain": 2.18,
+      "rain": 4.22,
       "normal": 3.27,
       "status": "current"
     },
