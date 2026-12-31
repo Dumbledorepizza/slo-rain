@@ -283,6 +283,7 @@
               <th>Rainfall</th>
               <th>Normal</th>
               <th>vs. Normal</th>
+              <th>% of Normal</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -549,12 +550,13 @@
                   const actualIn = (actual.parsed.y / 100) * annualNormal;
                   const normalIn = (normal.parsed.y / 100) * annualNormal;
                   const diffIn = actualIn - normalIn;
-                  const sign = diffIn >= 0 ? "+" : "";
+                  const roundedDiff = Math.abs(diffIn) < 0.005 ? 0 : diffIn;
+                  const sign = roundedDiff > 0 ? "+" : "";
                   if (normalIn > 0) {
-                    const relPct = Math.round((diffIn / normalIn) * 100);
-                    return `vs. Normal to Date: ${sign}${diffIn.toFixed(2)}″ (${sign}${relPct}%)`;
+                    const pctOfNormal = Math.round((actualIn / normalIn) * 100);
+                    return `vs. Normal to Date: ${sign}${roundedDiff.toFixed(2)}″ (${pctOfNormal}% of normal)`;
                   }
-                  return `vs. Normal to Date: ${sign}${diffIn.toFixed(2)}″`;
+                  return `vs. Normal to Date: ${sign}${roundedDiff.toFixed(2)}″`;
                 }
               }
             },
@@ -781,7 +783,7 @@
       // Render monthly table
       const tbody = document.getElementById("tableBody");
       tbody.innerHTML = "";
-      const csvRows = [["Month", "Rainfall (in)", "Normal (in)", "vs. Normal (in)", "vs. Normal (%)"]];
+      const csvRows = [["Month", "Rainfall (in)", "Normal (in)", "vs. Normal (in)", "% of Normal"]];
 
       data.monthly.forEach(row => {
         const tr = document.createElement("tr");
@@ -792,11 +794,12 @@
             <td>—</td>
             <td>${row.normal.toFixed(2)}″</td>
             <td class="neutral">—</td>
+            <td class="neutral">—</td>
           `;
           csvRows.push([row.month, "", row.normal.toFixed(2), "", ""]);
         } else {
           const diff = row.rain - row.normal;
-          const pct = row.normal > 0 ? Math.round((diff / row.normal) * 100) : 0;
+          const pctOfNormal = row.normal > 0 ? Math.round((row.rain / row.normal) * 100) : 0;
           const sign = diff > 0 ? "+" : "";
           const cls = diff > 0 ? "pos" : diff < 0 ? "neg" : "neutral";
           const label = row.status === "current" ? `${row.month} <small style="color:#fbbf24">(in progress)</small>` : row.month;
@@ -804,16 +807,17 @@
             <td>${label}</td>
             <td>${row.rain.toFixed(2)}″</td>
             <td>${row.normal.toFixed(2)}″</td>
-            <td class="${cls}">${sign}${diff.toFixed(2)}″ (${sign}${pct}%)</td>
+            <td class="${cls}">${sign}${diff.toFixed(2)}″</td>
+            <td class="${cls}">${pctOfNormal}%</td>
           `;
-          csvRows.push([row.month, row.rain.toFixed(2), row.normal.toFixed(2), `${sign}${diff.toFixed(2)}`, `${sign}${pct}%`]);
+          csvRows.push([row.month, row.rain.toFixed(2), row.normal.toFixed(2), `${sign}${diff.toFixed(2)}`, `${pctOfNormal}%`]);
         }
         tbody.appendChild(tr);
       });
 
       // Total Rain Year row
       const totalDiff = totalRain - annualNormal;
-      const totalDiffPct = Math.round((totalDiff / annualNormal) * 100);
+      const totalPctOfNormal = Math.round((totalRain / annualNormal) * 100);
       const tSign = totalDiff > 0 ? "+" : "";
       const tCls = totalDiff >= 0 ? "pos" : "neg";
 
@@ -823,10 +827,11 @@
         <td>Total (Rain Year: Jul–Jun)</td>
         <td>${totalRain.toFixed(2)}″</td>
         <td>${annualNormal.toFixed(2)}″</td>
-        <td class="${tCls}">${tSign}${totalDiff.toFixed(2)}″ (${tSign}${totalDiffPct}%)</td>
+        <td class="${tCls}">${tSign}${totalDiff.toFixed(2)}″</td>
+        <td class="${tCls}">${totalPctOfNormal}%</td>
       `;
       tbody.appendChild(totalTr);
-      csvRows.push(["Total (Rain Year: Jul-Jun)", totalRain.toFixed(2), annualNormal.toFixed(2), `${tSign}${totalDiff.toFixed(2)}`, `${tSign}${totalDiffPct}%`]);
+      csvRows.push(["Total (Rain Year: Jul-Jun)", totalRain.toFixed(2), annualNormal.toFixed(2), `${tSign}${totalDiff.toFixed(2)}`, `${totalPctOfNormal}%`]);
 
       // CSV Download
       document.getElementById("downloadCsv").onclick = () => {
