@@ -289,6 +289,72 @@
       transform: translateY(-1px);
     }
 
+    .play-by-play {
+      margin-top: 2.5rem;
+      padding-top: 2.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .play-by-play-header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .play-by-play-title {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.9rem, 5vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .play-by-play-intro {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 1.06rem;
+      color: #e2e8f0;
+    }
+
+    .play-entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem clamp(1.25rem, 4vw, 2.5rem);
+      margin-bottom: 1.75rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .play-entry h3 {
+      margin: 0 0 1.15rem;
+      font-size: clamp(1.25rem, 3vw, 1.55rem);
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.01em;
+    }
+
+    .play-media {
+      margin: 0 0 1.25rem;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d0f12;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .play-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .play-entry p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+    }
+
     @media (max-width: 580px) {
       .matchup-grid {
         grid-template-columns: 1fr;
@@ -403,6 +469,67 @@
     <div class="footer-cta">
       <a class="btn-tracker" href="../">&larr; Check the Live Rainfall Tracker</a>
     </div>
+
+    <section class="play-by-play" aria-labelledby="play-by-play-heading">
+      <div class="play-by-play-header">
+        <h2 class="play-by-play-title" id="play-by-play-heading">Play-by-Play</h2>
+        <p class="play-by-play-intro">
+          Much like a heavyweight showdown, the 2026&ndash;2027 rainy season has been a thrilling ride of highs and lows. This section chronologically records the sequence of events.
+        </p>
+      </div>
+
+      <article class="play-entry">
+        <h3>An Early Start to the Season</h3>
+        <figure class="play-media">
+          <img
+            src="./play-by-play-early-start.jpg"
+            alt="Rain pours down in the wrestling ring as Kurt celebrates with arms raised, Dan looks dejected and soaked, and El Niño stands smiling with a rainbow umbrella in the background"
+            width="1156"
+            height="864"
+            loading="lazy"
+          />
+        </figure>
+        <p>
+          Rain arrived early in 2026. While October brought only slightly above-average rainfall, a pair of major storms in November pushed the monthly total to 4.25&rdquo;, well over double the historical average of 1.43&rdquo;.
+        </p>
+      </article>
+
+      <article class="play-entry">
+        <h3>Dry-spell in December</h3>
+        <figure class="play-media">
+          <img
+            src="./play-by-play-december-dry-spell.png"
+            alt="Dan throws a handful of sand into Kurt's face inside the wrestling ring while El Niño cheers with arms raised in the background"
+            width="1451"
+            height="1084"
+            loading="lazy"
+          />
+        </figure>
+        <p>
+          After a strong start to the season, the precipitation vanished during what is typically one of the wettest months of the year. Without substantial rain in December, making up the deficit in subsequent months would be challenging, as reaching 125% of the average requires a consistent series of heavy storms. A high-pressure system parked north of the Central Coast blocked incoming weather fronts from delivering rain. The long-term forecast offered no immediate relief, making the outlook increasingly bleak for aqua-enthusiasts while reassuring skeptics.
+        </p>
+      </article>
+
+      <article class="play-entry">
+        <h3>The Storm Doors are Opened</h3>
+        <figure class="play-media">
+          <img
+            src="./play-by-play-storm-doors-opened.jpg"
+            alt="Rain pours over the wrestling ring as Kurt blasts Dan with a firehose while El Niño cheers in a red raincoat in the background"
+            width="1156"
+            height="864"
+            loading="lazy"
+          />
+        </figure>
+        <p>
+          Just when it appeared December would conclude without meaningful rainfall, meteorologists began predicting a pattern shift in time for Christmas. The initial rains around Christmas Day were modest, but storm systems soon began rolling in unabated toward the end of the year. The first major year-end storm hit on December 30, delivering high winds and over three inches of rain within 24 hours. This triggered widespread flooding across San Luis Obispo, including key areas along Highway 101 at Madonna Road, near the Madonna Inn, and around the Marsh Street exit downtown. Heavy storm waves even severed the end of the Avila Pier. Despite the wet and destructive close to the day, additional rain remained in the forecast for the upcoming week.
+        </p>
+      </article>
+
+      <div class="footer-cta">
+        <a class="btn-tracker" href="../">&larr; Check the Live Rainfall Tracker</a>
+      </div>
+    </section>
   </div>
 </body>
 </html>
